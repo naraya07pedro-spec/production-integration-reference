@@ -24,6 +24,8 @@ triage of advisory reachability.
 
 **Fastest review path:** [reliability review](docs/RELIABILITY-REVIEW.md) → [handler](src/handler.ts) → [reservation](src/idempotency.ts) → [tests](tests/)
 
+**Verified historical CI baseline:** [main run 50642083483](https://github.com/naraya07pedro-spec/production-integration-reference/actions/runs/50642083483) for [revision eabe08f](https://github.com/naraya07pedro-spec/production-integration-reference/commit/eabe08f6221fb9aa87134dfde97c6fc78618a66f) passed `integration`, `reviewer-smoke`, and `dependency-security`. This is revision-specific synthetic test evidence, not live external-provider delivery. The downloadable reviewer report has a 14-day retention period; check current CI for later revisions.
+
 
 A runnable **TypeScript + PostgreSQL integration reference** for technical review.
 It demonstrates signed webhook intake, atomic reservation before HTTP side effects,
@@ -45,13 +47,12 @@ classified retries, and persisted outcomes. **Reference/demo code; no client or 
 **Preferred one-command reviewer path:** Node.js 24+, npm, and a **local** Docker Engine/Docker Desktop context (including Windows PowerShell). It never uses a pre-existing database or external provider token.
 
 ```sh
-npm run test:reviewer
 npm run reviewer:smoke
 ```
 
 `reviewer:smoke` refuses configured `DATABASE_URL`/`TEST_DATABASE_URL` or a remote Docker context, creates a uniquely named PostgreSQL 17 container whose port is bound to `127.0.0.1` on an automatically selected host port, waits for readiness, runs `npm ci`, type checking, unit/HTTP tests, PostgreSQL concurrency tests and the signed synthetic end-to-end demo, then removes only that new container even if a check fails. The script writes a **non-secret** `artifacts/reviewer-smoke.json` execution record. It may reinstall repo dependencies through `npm ci`; run from a disposable clone if you have uncommitted node_modules modifications.
 
-CI's dedicated `reviewer-smoke` job executes the same commands from the PR's exact head and preserves the report as an artifact. A CI pass verifies only the synthetic local environment, not any external delivery or production DB safety.
+Run `npm run test:reviewer` separately if you want to inspect the review script's guard tests. CI's dedicated `reviewer-smoke` job runs both the guard tests and the smoke script from the PR's exact head and preserves the report as an artifact. A CI pass verifies only the synthetic local environment, not any external delivery or production DB safety.
 
 ### Manual fallback / separate commands
 
