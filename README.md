@@ -24,7 +24,7 @@ triage of advisory reachability.
 
 **Fastest review path:** [reliability review](docs/RELIABILITY-REVIEW.md) → [handler](src/handler.ts) → [reservation](src/idempotency.ts) → [tests](tests/)
 
-**Verified historical CI baseline:** [main run 50642083483](https://github.com/naraya07pedro-spec/production-integration-reference/actions/runs/50642083483) for [revision eabe08f](https://github.com/naraya07pedro-spec/production-integration-reference/commit/eabe08f6221fb9aa87134dfde97c6fc78618a66f) passed `integration`, `reviewer-smoke`, and `dependency-security`. This is revision-specific synthetic test evidence, not live external-provider delivery. The downloadable reviewer report has a 14-day retention period; check current CI for later revisions.
+**Verified historical CI baseline:** [main run 51713436034](https://github.com/naraya07pedro-spec/production-integration-reference/actions/runs/51713436034) for [revision 27bf2d4](https://github.com/naraya07pedro-spec/production-integration-reference/commit/27bf2d4ea57302e1995c329fd08e3a39da032429) passed `integration`, `reviewer-smoke`, and `dependency-security`. This is revision-specific synthetic test evidence, not live external-provider delivery. The downloadable reviewer report has a 14-day retention period; check current CI for later revisions.
 
 
 A runnable **TypeScript + PostgreSQL integration reference** for technical review.
