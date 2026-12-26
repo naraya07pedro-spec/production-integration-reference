@@ -27,6 +27,19 @@ Unit tests simulate a provider that accepts once but never returns a response an
 
 `scripts/reconciliation-report.ts` provides a bounded, database-only inspection of aged `RESERVED` records. Its query selects only idempotency hash and timestamps, runs in a READ ONLY transaction through the CLI, and cannot finalize or replay records. Hashes are masked by default; `--full-keys` is a private operator action. Candidate age is **not** a proof of remote failure. PostgreSQL negative tests include a 90-minute-old RESERVED row, a newer RESERVED row and finalized rows, and confirm no state mutation. See [README](../README.md#read-only-reconciliation-triage) and [database tests](../tests/db/postgres.test.ts). No real provider reconciliation has been performed.
 
+## Interview-ready reconciliation checks
+
+The [December 25 CI baseline](https://github.com/naraya07pedro-spec/production-integration-reference/actions/runs/51744185151) passed at revision `10d424a`. These direct links point to that tested revision rather than moving line numbers on main.
+
+| Scenario | Observation and safe conclusion |
+| --- | --- |
+| Provider accepts but acknowledgement is lost | [Memory-store failure fixture](https://github.com/naraya07pedro-spec/production-integration-reference/blob/10d424a831d270fb6ea137de13ce08dcbd2de99d/tests/integration.test.ts#L42-L53): the simulated provider accepts once, retries exhaust, and replay reports the retained RESERVED state; do not infer a failed delivery from that response. |
+| HTTP 503 exhausts retries | [Native PostgreSQL](https://github.com/naraya07pedro-spec/production-integration-reference/blob/10d424a831d270fb6ea137de13ce08dcbd2de99d/tests/db/postgres.test.ts#L38-L48): state remains RESERVED and duplicate reports that state; verify the external outcome before any recovery decision. |
+| Reconciliation might be needed | [Read-only PostgreSQL triage](https://github.com/naraya07pedro-spec/production-integration-reference/blob/10d424a831d270fb6ea137de13ce08dcbd2de99d/tests/db/postgres.test.ts#L50-L73): age filtering returns only the old RESERVED row and preserves its state; age is not proof that an action failed. |
+| A late success races a reconciliation | [Conditional state transition](https://github.com/naraya07pedro-spec/production-integration-reference/blob/10d424a831d270fb6ea137de13ce08dcbd2de99d/tests/db/postgres.test.ts#L82-L100): finalized states cannot be overwritten and a late acknowledgement cannot change FAILED back to SENT. Record the conflict for investigation rather than claiming delivery. |
+
+The operator still needs authoritative provider evidence and an approved reconciliation procedure; the tests demonstrate local controls, not a production provider's behavior.
+
 ## Controlled partial failure case
 
 Context: processLeadEvent reserves a synthetic event and the injected downstream accepts it. Failure: markSent is forced to throw a database-unavailable error. Root cause: provider and database writes cannot share a transaction. Safeguard: the reservation stays RESERVED rather than releasing ownership or retrying the external action. Verified result: the existing test asserts rejection and retained RESERVED state. See [integration.test.ts](../tests/integration.test.ts).
