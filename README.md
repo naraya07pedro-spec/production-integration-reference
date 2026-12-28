@@ -42,6 +42,8 @@ classified retries, and persisted outcomes. **Reference/demo code; no client or 
 
 **Reliability review in 30 seconds:** [HMAC, immutable identity, PostgreSQL contention, retries and partial commits](docs/RELIABILITY-REVIEW.md). Includes the exact source/test path and the controlled persistence-failure case.
 
+**Signed ingress review:** [Loopback HTTP negative cases](https://github.com/naraya07pedro-spec/production-integration-reference/blob/c0910506382ea625f7e37dcfc97df24e17e92662/tests/server.test.ts#L7-L24) reject invalid/old signatures, malformed JSON, invalid input and an oversized body with zero downstream sends. [Source namespace and replay cases](https://github.com/naraya07pedro-spec/production-integration-reference/blob/c0910506382ea625f7e37dcfc97df24e17e92662/tests/server.test.ts#L26-L60) reject a validly signed event with a mismatched source, keep the existing reservation count unchanged, and deduplicate an authorized replay despite an email change; unsafe source configuration also fails at startup. These memory-store HTTP fixtures passed [28 December integration CI](https://github.com/naraya07pedro-spec/production-integration-reference/actions/runs/52192052804/job/161393838716). They test the local ingress boundary, not real multi-tenant provider authorization or production delivery.
+
 ## Reproduce the failure-path demo in a clean checkout
 
 **Preferred one-command reviewer path:** Node.js 24+, npm, and a **local** Docker Engine/Docker Desktop context (including Windows PowerShell). It never uses a pre-existing database or external provider token.
