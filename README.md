@@ -127,6 +127,8 @@ PowerShell: set `$env:DATABASE_URL` to an **existing authorized connection strin
 
 A stale `RESERVED` row may still represent a slow in-flight request, not a failed delivery. Before making **any** state change or manual replay, verify the provider's authoritative event status and the expected idempotency semantics; keep a separate access-controlled decision record. This tool intentionally does **not** implement the provider lookup, approvals, manual state mutation, or automatic recovery. Tests use a disposable PostgreSQL schema and verify the report leaves state unchanged.
 
+**Reviewer evidence:** [read-only triage assertions](https://github.com/naraya07pedro-spec/production-integration-reference/blob/b2ff6c5442e79f710c974e3f27e06467db8be3a0/tests/db/postgres.test.ts#L50-L73) verify that only the aged RESERVED candidate appears, excluding recent and finalized rows, and that the selected row remains RESERVED. [Late-acknowledgment assertions](https://github.com/naraya07pedro-spec/production-integration-reference/blob/b2ff6c5442e79f710c974e3f27e06467db8be3a0/tests/db/postgres.test.ts#L92-L100) verify that a locally finalized FAILED record rejects a late attempt to mark it SENT. Both assertions ran in the [27 December integration CI job](https://github.com/naraya07pedro-spec/production-integration-reference/actions/runs/52170524160/job/161324361798), whose PostgreSQL test passed without skips. They exercise synthetic data; the test's direct SQL finalization is a simulation, not an operator approval procedure.
+
 ## Inspect or run the service
 
 - [SQL migration](db/001_init.sql), [retry policy](src/retry.ts), [HMAC](src/webhook.ts), [server](src/server.ts)
